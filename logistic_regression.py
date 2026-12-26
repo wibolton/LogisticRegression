@@ -26,7 +26,11 @@ class CustomLogisticRegression:
         :param t:
         :return: Result of applying Sigmoid function to t
         """
-        return 1 / (1 + math.exp(-t))
+        # Branch on the sign of t so math.exp never receives a large positive argument
+        if t >= 0:
+            return 1 / (1 + math.exp(-t))
+        exp_t = math.exp(t)
+        return exp_t / (1 + exp_t)
 
     def predict_proba(self, row, coef_) -> float:
         """
@@ -36,8 +40,6 @@ class CustomLogisticRegression:
         """
         if self.fit_intercept:
             row = np.concatenate([[1], row])
-        else:
-            row = np.concatenate([[0], row])
 
         t = np.dot(row, coef_)
         return self.sigmoid(t)
@@ -61,8 +63,6 @@ class CustomLogisticRegression:
                 y_hat = self.predict_proba(row, self.coef_)
                 if self.fit_intercept:
                     row = np.concatenate([[1], row])
-                else:
-                    row = np.concatenate([[0], row])
                 self.coef_ = (
                     self.coef_
                     - self.l_rate
@@ -91,8 +91,6 @@ class CustomLogisticRegression:
                 y_hat = self.predict_proba(row, self.coef_)
                 if self.fit_intercept:
                     row = np.concatenate([[1], row])
-                else:
-                    row = np.concatenate([[0], row])
                 self.coef_ = (
                     self.coef_
                     - (self.l_rate * (y_hat - y_train.iloc[i]) * row) / length
